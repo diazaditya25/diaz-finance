@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101411">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Diaz Finance">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Diaz Finance</title>
+<style>
+:root{--bg:#f4f6f3;--panel:#fff;--panel2:#edf1ec;--text:#182019;--muted:#778078;--line:#e1e7e0;--accent:#39865b;--red:#c45c5c;--shadow:0 8px 28px #1c35200d}
+[data-theme=dark]{--bg:#0d120f;--panel:#171e19;--panel2:#202a23;--text:#edf4ee;--muted:#9aa99d;--line:#2b382f;--accent:#76c795;--red:#f08080;--shadow:0 8px 28px #0003}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:92px}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;max-width:760px;margin:auto}
+.brand{font-weight:800;letter-spacing:.08em;font-size:13px}.brand span{color:var(--accent)}
+main{max-width:760px;margin:auto;padding:0 16px}.hello{font-size:13px;color:var(--muted);margin:8px 2px 5px}.balance{font-size:32px;font-weight:800;letter-spacing:-1px;margin:0 2px 18px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:var(--shadow);margin-bottom:12px}
+.metric-label{font-size:12px;color:var(--muted);margin-bottom:7px}.metric{font-weight:750;font-size:17px}.positive{color:var(--accent)}.negative{color:var(--red)}
+.section-title{font-size:16px;font-weight:750;margin:22px 2px 11px}
+.account{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.account:last-child{border:0;padding-bottom:0}.avatar{width:38px;height:38px;border-radius:13px;background:var(--panel2);display:grid;place-items:center;font-size:17px}.account-name{font-weight:650}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+button,.btn{border:0;border-radius:13px;background:var(--accent);color:#fff;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}.btn-secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.iconbtn{background:var(--panel2);color:var(--text);padding:10px;border:1px solid var(--line)}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}.tabs-inner{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.tab{background:transparent;color:var(--muted);font-size:11px;padding:7px 3px}.tab.active{color:var(--accent);background:var(--panel2)}.tab b{display:block;font-size:19px;margin-bottom:3px}
+.view{display:none}.view.active{display:block}
+.tx{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.tx:last-child{border:0}.tx-icon{width:38px;height:38px;border-radius:12px;background:var(--panel2);display:grid;place-items:center}.tx-info{flex:1;min-width:0}.tx-info strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tx-amount{font-weight:750;text-align:right}.muted{color:var(--muted)}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;margin:5px 0 12px}
+label{font-size:12px;color:var(--muted);font-weight:650}form .row{gap:9px}form .row>*{flex:1}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;z-index:10}.modal.show{display:flex}.sheet{background:var(--panel);width:100%;max-width:600px;margin:auto auto 0;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}.sheet h2{margin:0 0 16px;font-size:19px}.close{float:right;background:var(--panel2);color:var(--text)}
+.progress{height:8px;border-radius:9px;background:var(--panel2);overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;background:var(--accent);width:0}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.empty{padding:22px;text-align:center;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+@media(min-width:600px){.sheet{border-radius:24px;margin-bottom:24px}.balance{font-size:38px}}
+</style>
+</head>
+<body>
+<header><div class="brand">DIAZ <span>FINANCE</span></div><button class="iconbtn" id="themeBtn" aria-label="Ganti tema">☼ / ☾</button></header>
+<main>
+<section id="dashboard" class="view active">
+ <div class="hello" id="dateLabel">Ringkasan keuangan</div><div class="balance" id="totalBalance">Rp0</div>
+ <div class="grid">
+  <div class="card"><div class="metric-label">Pemasukan bulan ini</div><div class="metric positive" id="monthIncome">Rp0</div></div>
+  <div class="card"><div class="metric-label">Pengeluaran bulan ini</div><div class="metric negative" id="monthExpense">Rp0</div></div>
+ </div>
+ <div class="section-title">Akun uang <button class="btn btn-secondary" style="float:right;padding:7px 10px" onclick="openAccount()">+ Akun</button></div>
+ <div class="card" id="accountList"></div>
+ <div class="section-title">Anggaran bulanan</div>
+ <div class="card" id="budgetCard"></div>
+ <div class="section-title">Transaksi terbaru <button class="btn btn-secondary" style="float:right;padding:7px 10px" onclick="switchTab('transactions')">Semua</button></div>
+ <div class="card" id="recentList"></div>
+</section>
+<section id="transactions" class="view">
+ <div class="row"><div><div class="hello">Riwayat</div><h2 style="margin:0 0 14px">Transaksi</h2></div><button onclick="openTx()">+ Catat</button></div>
+ <div class="card"><label>Filter akun</label><select id="filterAccount" onchange="renderTransactions()"><option value="">Semua akun</option></select><label>Jenis</label><select id="filterType" onchange="renderTransactions()"><option value="">Semua transaksi</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option><option value="transfer">Transfer</option></select></div>
+ <div class="card" id="transactionList"></div>
+</section>
+<section id="analytics" class="view">
+ <div class="hello">Insight keuangan</div><h2 style="margin:0 0 14px">Analisis</h2>
+ <div class="grid"><div class="card"><div class="metric-label">Total pemasukan</div><div class="metric positive" id="allIncome">Rp0</div></div><div class="card"><div class="metric-label">Total pengeluaran</div><div class="metric negative" id="allExpense">Rp0</div></div></div>
+ <div class="section-title">Pengeluaran berdasarkan kategori</div><div class="card" id="categoryStats"></div>
+ <div class="section-title">Ekspor & sinkronisasi</div><div class="card">
+ <p class="small">Ekspor CSV bisa dibuka di Excel atau Google Sheets. Sinkronisasi langsung ke Google Sheets belum dihubungkan pada prototipe ini.</p>
+ <div class="actions"><button onclick="exportCSV()">Ekspor CSV</button><button class="btn-secondary" onclick="document.getElementById('csvImport').click()">Impor CSV</button></div>
+ <input type="file" id="csvImport" accept=".csv,text/csv" style="display:none" onchange="importCSV(event)">
+ </div>
+</section>
+<section id="settings" class="view">
+ <div class="hello">Preferensi</div><h2 style="margin:0 0 14px">Pengaturan</h2>
+ <div class="card"><strong>Anggaran kategori</strong><p class="small">Atur batas pengeluaran bulanan.</p><button onclick="editBudget()">Atur anggaran</button></div>
+ <div class="card"><strong>Data aplikasi</strong><p class="small">Data disimpan di browser perangkat ini. Hapus data browser dapat menghilangkan catatan jika belum diekspor.</p><div class="actions"><button class="btn-secondary" onclick="exportJSON()">Cadangkan data</button><button style="background:var(--red)" onclick="resetData()">Reset data</button></div></div>
+ <div class="card"><strong>Tentang</strong><p class="small">DIAZ FINANCE • Prototipe awal • Penyimpanan lokal perangkat.</p></div>
+</section>
+</main>
+<nav class="tabs"><div class="tabs-inner">
+<button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')"><b>⌂</b>Beranda</button>
+<button class="tab" data-tab="transactions" onclick="switchTab('transactions')"><b>↕</b>Transaksi</button>
+<button class="tab" data-tab="analytics" onclick="switchTab('analytics')"><b>▥</b>Analisis</button>
+<button class="tab" data-tab="settings" onclick="switchTab('settings')"><b>⚙</b>Setelan</button>
+</div></nav>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><button class="close" onclick="closeModal()">✕</button><div id="modalContent"></div></div></div>
+<script>
+const KEY='diaz-finance-v1';
+const defaults=[
+ {id:'jago',name:'Bank Jago',balance:0,icon:'🏦'},{id:'seabank',name:'SeaBank',balance:0,icon:'🏦'},
+ {id:'bri',name:'BRI Simpedes',balance:0,icon:'🏛️'},{id:'dana',name:'DANA',balance:0,icon:'💳'},
+ {id:'gopay',name:'GoPay',balance:0,icon:'💳'},{id:'ovo',name:'OVO',balance:0,icon:'💳'},
+ {id:'spay',name:'ShopeePay',balance:0,icon:'🛍️'},{id:'cash',name:'Tunai',balance:0,icon:'💵'}
+];
+let data=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{accounts:defaults,tx:[],budget:300000,theme:'dark'}}catch(e){return {accounts:defaults,tx:[],budget:300000,theme:'dark'}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+const fmt=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const monthNow=()=>new Date().toISOString().slice(0,7);
+function account(id){return data.accounts.find(a=>a.id===id)}
+function balance(id){return data.tx.reduce((v,t)=>v+(t.type==='income'&&t.account===id?+t.amount:0)-(t.type==='expense'&&t.account===id?+t.amount:0)+(t.type==='transfer'&&t.to===id?+t.amount:0)-(t.type==='transfer'&&t.account===id?+t.amount:0),0)}
+function totals(){return data.accounts.reduce((s,a)=>s+balance(a.id),0)}
+function monthTx(){return data.tx.filter(t=>t.date?.slice(0,7)===monthNow())}
+function sum(type,arr=data.tx){return arr.filter(t=>t.type===type).reduce((s,t)=>s+ +t.amount,0)}
+function render(){
+ document.documentElement.dataset.theme=data.theme||'dark';
+ document.getElementById('dateLabel').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ document.getElementById('totalBalance').textContent=fmt(totals());
+ let mt=monthTx();document.getElementById('monthIncome').textContent=fmt(sum('income',mt));document.getElementById('monthExpense').textContent=fmt(sum('expense',mt));
+ document.getElementById('accountList').innerHTML=data.accounts.map(a=>`<div class="account"><div class="avatar">${a.icon||'💰'}</div><div style="flex:1"><div class="account-name">${esc(a.name)}</div><div class="sub">Saldo akun</div></div><strong>${fmt(balance(a.id))}</strong></div>`).join('')||'<div class="empty">Belum ada akun</div>';
+ document.getElementById('budgetCard').innerHTML=`<div class="row"><div><div class="metric-label">Batas pengeluaran bulanan</div><strong>${fmt(data.budget)}</strong></div><button class="btn-secondary" onclick="editBudget()">Ubah</button></div><div class="progress"><i style="width:${Math.min(100,data.budget?sum('expense',mt)/data.budget*100:0)}%"></i></div><div class="sub">${fmt(sum('expense',mt))} terpakai bulan ini</div>`;
+ document.getElementById('recentList').innerHTML=txHTML([...data.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5));
+ document.getElementById('allIncome').textContent=fmt(sum('income'));document.getElementById('allExpense').textContent=fmt(sum('expense'));
+ let cats={};data.tx.filter(t=>t.type==='expense').forEach(t=>cats[t.category]=(cats[t.category]||0)+ +t.amount);
+ let entries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+ document.getElementById('categoryStats').innerHTML=entries.length?entries.map(([k,v])=>`<div class="row" style="padding:9px 0"><span>${esc(k)}</span><strong>${fmt(v)}</strong></div>`).join(''):'<div class="empty">Belum ada pengeluaran untuk dianalisis.</div>';
+ const fa=document.getElementById('filterAccount');let selected=fa.value;fa.innerHTML='<option value="">Semua akun</option>'+data.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');fa.value=selected;
+ renderTransactions();
+}
+function txHTML(list){if(!list.length)return '<div class="empty">Belum ada transaksi. Tekan + Catat untuk mulai.</div>';return list.map(t=>{let sign=t.type==='income'?'+':t.type==='expense'?'−':'⇄';let cls=t.type==='income'?'positive':t.type==='expense'?'negative':'muted';let ac=account(t.account);return `<div class="tx"><div class="tx-icon">${t.type==='income'?'↙':t.type==='expense'?'↗':'⇄'}</div><div class="tx-info"><strong>${esc(t.note||t.category||'Transaksi')}</strong><div class="sub">${esc(t.category||'Transfer')} · ${esc(ac?.name||'Akun')} · ${t.date}</div></div><div class="tx-amount ${cls}">${sign} ${fmt(t.amount)}<div class="sub"><button class="btn-secondary" style="padding:4px 7px;font-size:10px" onclick="deleteTx('${t.id}')">Hapus</button></div></div></div>`}).join('')}
+function renderTransactions(){let f=document.getElementById('filterAccount')?.value||'',ty=document.getElementById('filterType')?.value||'';let list=[...data.tx].filter(t=>(!f||t.account===f||t.to===f)&&(!ty||t.type===ty)).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('transactionList').innerHTML=txHTML(list)}
+function switchTab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.tab').forEach(v=>v.classList.toggle('active',v.dataset.tab===id));}
+function showModal(s){document.getElementById('modalContent').innerHTML=s;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function openTx(){let opts=data.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');showModal(`<h2>Catat transaksi</h2><form onsubmit="addTx(event)"><label>Jenis transaksi</label><select name="type" id="txType" onchange="toggleTransfer()"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option><option value="transfer">Transfer antar akun</option></select><label>Nominal (Rp)</label><input name="amount" type="number" min="1" required placeholder="Contoh: 25000"><label>Akun sumber</label><select name="account" required>${opts}</select><div id="toWrap" style="display:none"><label>Akun tujuan</label><select name="to">${opts}</select></div><div id="categoryWrap"><label>Kategori</label><select name="category"><option>Makan & minum</option><option>Transportasi</option><option>Kopi / nongkrong</option><option>Belanja</option><option>Skincare</option><option>Hiburan</option><option>Kebutuhan</option><option>Liquid</option><option>Gaji</option><option>Bonus</option><option>Lainnya</option></select></div><label>Catatan</label><input name="note" placeholder="Contoh: makan siang"><label>Tanggal</label><input name="date" type="date" value="${new Date().toISOString().slice(0,10)}" required><button style="width:100%">Simpan transaksi</button></form>`)}
+function toggleTransfer(){let tr=document.getElementById('txType').value==='transfer';document.getElementById('toWrap').style.display=tr?'block':'none';document.getElementById('categoryWrap').style.display=tr?'none':'block'}
+function addTx(e){e.preventDefault();let f=new FormData(e.target),type=f.get('type'),amount=+f.get('amount'),from=f.get('account'),to=f.get('to');if(type==='transfer'&&from===to){alert('Akun sumber dan tujuan harus berbeda.');return}if(type==='transfer'&&balance(from)<amount){if(!confirm('Saldo akun sumber belum cukup menurut catatan. Tetap simpan transfer?'))return}data.tx.push({id:crypto.randomUUID(),type,amount,account:from,to:type==='transfer'?to:null,category:type==='transfer'?'Transfer':f.get('category'),note:f.get('note'),date:f.get('date')});closeModal();save()}
+function deleteTx(id){if(confirm('Hapus transaksi ini?')){data.tx=data.tx.filter(t=>t.id!==id);save()}}
+function openAccount(){showModal(`<h2>Tambah akun</h2><form onsubmit="addAccount(event)"><label>Nama akun</label><input name="name" required placeholder="Contoh: Rekening baru"><label>Ikon</label><select name="icon"><option>🏦</option><option>💳</option><option>💵</option><option>💰</option></select><label>Saldo awal (Rp)</label><input name="opening" type="number" min="0" value="0"><p class="small">Saldo awal akan disimpan sebagai transaksi pembuka agar perhitungan saldo tetap konsisten.</p><button style="width:100%">Tambah akun</button></form>`)}
+function addAccount(e){e.preventDefault();let f=new FormData(e.target),id='a'+Date.now();data.accounts.push({id,name:f.get('name'),icon:f.get('icon')});let n=+f.get('opening');if(n)data.tx.push({id:crypto.randomUUID(),type:'income',amount:n,account:id,category:'Saldo awal',note:'Saldo awal akun',date:new Date().toISOString().slice(0,10)});closeModal();save()}
+function editBudget(){showModal(`<h2>Anggaran bulanan</h2><form onsubmit="saveBudget(event)"><label>Batas pengeluaran (Rp)</label><input name="budget" type="number" min="0" value="${data.budget}" required><button style="width:100%">Simpan anggaran</button></form>`)}
+function saveBudget(e){e.preventDefault();data.budget=+new FormData(e.target).get('budget');closeModal();save()}
+function exportCSV(){let rows=[['tanggal','jenis','nominal','akun','akun_tujuan','kategori','catatan'],...data.tx.map(t=>[t.date,t.type,t.amount,account(t.account)?.name||t.account,account(t.to)?.name||'',t.category,t.note])];download('diaz-finance-transaksi.csv','text/csv;charset=utf-8',rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n'))}
+function exportJSON(){download('diaz-finance-backup.json','application/json',JSON.stringify(data,null,2))}
+function download(name,type,content){let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function importCSV(e){let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{let lines=String(reader.result).replace(/^\uFEFF/,'').trim().split(/\r?\n/);let count=0;for(let i=1;i<lines.length;i++){let c=lines[i].match(/(".*?"|[^,]+)(?=,|$)/g)?.map(x=>x.replace(/^"|"$/g,'').replaceAll('""','"'))||[];if(c.length<4)continue;let a=data.accounts.find(x=>x.name===c[3]);if(!a)continue;data.tx.push({id:crypto.randomUUID(),date:c[0],type:c[1],amount:+c[2],account:a.id,to:null,category:c[5]||'Impor',note:c[6]||'Impor CSV'});count++}save();alert(count+' transaksi diimpor. Transfer CSV perlu disesuaikan manual bila diperlukan.');e.target.value=''};reader.readAsText(file)}
+function resetData(){if(confirm('Hapus semua transaksi dan akun tambahan? Data ini tidak bisa dipulihkan tanpa backup.')){data={accounts:defaults,tx:[],budget:300000,theme:data.theme};save()}}
+document.getElementById('themeBtn').onclick=()=>{data.theme=data.theme==='dark'?'light':'dark';save()};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

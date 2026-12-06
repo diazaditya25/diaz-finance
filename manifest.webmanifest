@@ -1,0 +1,9 @@
+{
+  "name": "DIAZ FINANCE",
+  "short_name": "Diaz Finance",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d120f",
+  "theme_color": "#101411",
+  "description": "Pencatat pemasukan, pengeluaran, rekening, dan anggaran pribadi."
+}
